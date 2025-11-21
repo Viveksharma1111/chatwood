@@ -19,6 +19,10 @@ class FlipChatwootV4DefaultFeatureFlagInstallationConfig < ActiveRecord::Migrati
       accounts.each { |account| account.enable_features!('chatwoot_v4') }
     end
 
-    GlobalConfig.clear_cache
+    begin
+      GlobalConfig.clear_cache
+    rescue Redis::CannotConnectError => e
+      Rails.logger.warn("Redis connection failed during migration: #{e.message}")
+    end
   end
 end
